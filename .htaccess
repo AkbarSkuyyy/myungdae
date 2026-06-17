@@ -1,0 +1,17 @@
+Options -Indexes
+RewriteEngine On
+RewriteBase /
+
+# 1. Bypass folder/file fisik asli
+RewriteCond %{REQUEST_FILENAME} -d [OR]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# 2. Jalan pintas sistem (Pastikan baris ini ada!)
+RewriteRule ^login/?$ admin/login.php [L]
+RewriteRule ^register/?$ admin/register.php [L]
+RewriteRule ^dashboard/?$ admin/dashboard.php [L]
+RewriteRule ^about/?$ about.php [L]
+
+# 3. Routing dinamis profil
+RewriteRule ^([a-zA-Z0-9_-]+)/?$ profil.php?user=$1 [QSA,L]
