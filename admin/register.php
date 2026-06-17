@@ -12,13 +12,12 @@ $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username']);
-    $password = $_POST['password']; // Menggunakan plain-text untuk keselarasan prototipe saat ini
+    $password = $_POST['password'];
 
-    // Validasi username agar tidak ada spasi atau karakter aneh (karena akan jadi URL)
+    // Validasi username agar URL tetap bersih dan valid
     if (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
         $error = 'Username hanya boleh berisi huruf, angka, dan garis bawah (_).';
     } else {
-        // Cek ketersediaan username
         $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
         $stmt->execute([$username]);
         
@@ -26,19 +25,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Identitas kreator ini sudah digunakan. Silakan pilih yang lain.';
         } else {
             // 1. Buat Akun Pengguna Baru (Default role: 'user')
-                $stmtInsert = $pdo->prepare("INSERT INTO users (username, password, role) VALUES (?, ?, 'user')");
-                // Menerapkan enkripsi BCrypt standar industri
-                $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-                
-                if ($stmtInsert->execute([$username, $hashed_password])) {
+            $stmtInsert = $pdo->prepare("INSERT INTO users (username, password, role) VALUES (?, ?, 'user')");
+            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+            
+            if ($stmtInsert->execute([$username, $hashed_password])) {
                 $new_user_id = $pdo->lastInsertId();
 
-                // 2. Buat Pengaturan Visual Bawaan (Tema Default: Light Minimalist)
+                // 2. Buat Pengaturan Visual Bawaan (PERBAIKAN BUG: Tema default diubah dari 'light' ke 'cinematic')
                 $default_title = ucfirst($username) . ' | Visual Portfolio';
                 $default_hero = 'Visual Creator.';
-                $default_about = 'Mengeksplorasi estetika dan tata letak minimalis.';
+                $default_about = 'Mengeksplorasi estetika visual dan tata letak minimalis.';
                 
-                $stmtSettings = $pdo->prepare("INSERT INTO settings (user_id, site_title, hero_text, about_text, primary_color, secondary_color, theme_mode) VALUES (?, ?, ?, ?, '#3A4736', '#A3B18A', 'light')");
+                $stmtSettings = $pdo->prepare("INSERT INTO settings (user_id, site_title, hero_text, about_text, primary_color, secondary_color, theme_mode) VALUES (?, ?, ?, ?, '#3A4736', '#A3B18A', 'cinematic')");
                 $stmtSettings->execute([$new_user_id, $default_title, $default_hero, $default_about]);
 
                 $success = 'Ruang pameran berhasil dibuat. Silakan melakukan otorisasi login.';

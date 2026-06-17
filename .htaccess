@@ -2,16 +2,16 @@ Options -Indexes
 RewriteEngine On
 RewriteBase /
 
-# 1. Bypass folder/file fisik asli
+# 1. Mengabaikan file/folder fisik yang sudah ada agar tidak error
 RewriteCond %{REQUEST_FILENAME} -d [OR]
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [L]
 
-# 2. Jalan pintas sistem (Pastikan baris ini ada!)
+# 2. Jalan pintas sistem ke folder Admin (Sistem Otorisasi CMS)
 RewriteRule ^login/?$ admin/login.php [L]
 RewriteRule ^register/?$ admin/register.php [L]
 RewriteRule ^dashboard/?$ admin/dashboard.php [L]
-RewriteRule ^about/?$ about.php [L]
 
-# 3. Routing dinamis profil
-RewriteRule ^([a-zA-Z0-9_-]+)/?$ profil.php?user=$1 [QSA,L]
+# 3. Routing Dinamis Profil Kreator (Tautan Publik)
+# (PENTING: Memperbaiki typo profil.php menjadi profile.php)
+RewriteRule ^([a-zA-Z0-9_-]+)/?$ profile.php?user=$1 [QSA,L]
